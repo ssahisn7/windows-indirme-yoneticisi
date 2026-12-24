@@ -1,0 +1,25 @@
+build/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# yerel notlar
+CLAUDE.md
+.apk_version
+WIN-Download-Manager-*.txt
+
+# Local season-module release build
+windows/build-season/
+windows/dist-season/
+
+windows/build-resume-fix/
+windows/dist-resume-fix/
+
+windows/build-1.7.34/
+windows/dist-1.7.34/
+windows/build-instagram/
+windows/dist-instagram/
+windows-indirme-yoneticisi-*.txt
