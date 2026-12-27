@@ -354,4 +354,7 @@ TR = {
     "When starting at login, stay hidden in the notification area": "Oturum açılınca pencereyi açma, bildirim alanında beklesin",
     "The app must be running (e.g. “Start when I log in”). Add downloads with “Don't start now” or pause them to leave them for the scheduler. While downloads run, the computer does not go to sleep.":
         "Uygulamanın açık olması gerekir (ör. “Oturum açılınca başlat”). Zamanlayıcıya bırakmak için indirmeleri “Şimdi başlatma” ile ekleyin veya duraklatın. İndirme sürerken bilgisayar uyku moduna geçmez.",
+    "Use encrypted DNS (for networks that restrict sites such as YouTube)": "Şifreli DNS kullan (YouTube gibi siteleri kısıtlayan ağlar için)",
+    "Site addresses are looked up at Cloudflare (1.1.1.1) instead of the network's DNS. Applies to downloads started from now on; system settings do not change.":
+        "Site adresleri ağın DNS'i yerine Cloudflare'e (1.1.1.1) sorulur. Bundan sonra başlayan indirmelerde geçerlidir; sistem ayarları değişmez.",
 }

@@ -6,12 +6,14 @@ No token is needed for a public repo; the optional Ayarlar GitHub token is for a
   (.github/workflows/release.yml). Running files are locked on Windows, so a small .cmd copies the new files over the
   install folder after this process has exited (old copy kept in update\\yedek until it worked), then starts it.
 - from source (run.bat): the tag's source zip replaces windows/, Extension/, … like the Linux version."""
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 import zipfile
@@ -117,24 +119,63 @@ def work_dir():
     return d
 
 
-def download(release, token, progress=lambda done, total: None, opener=urllib.request.urlopen, dest=None):
+class _KeepAlive:
+    def putheader(self, header, *values):
+        super().putheader(header, *(("keep-alive",) if header.lower() == "connection" else values))
+
+
+class _KeepAliveHTTP(_KeepAlive, http.client.HTTPConnection):
+    pass
+
+
+class _KeepAliveHTTPS(_KeepAlive, http.client.HTTPSConnection):
+    pass
+
+
+class _KeepAliveHTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req):
+        return self.do_open(_KeepAliveHTTP, req)
+
+
+class _KeepAliveHTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_KeepAliveHTTPS, req)
+
+
+def _download_open(request, timeout):
+    return urllib.request.build_opener(_KeepAliveHTTPHandler, _KeepAliveHTTPSHandler).open(request, timeout=timeout)
+
+
+DOWNLOAD_TRIES = 4
+
+
+def download(release, token, progress=lambda done, total: None, opener=_download_open, dest=None, sleep=time.sleep):
     """-> the downloaded zip (dest/<version>.zip); written as .part first."""
     dest = Path(dest or work_dir())
     part, final = dest / f"{release.version}.zip.part", dest / f"{release.version}.zip"
-    try:
-        # a release asset wants octet-stream; the tag's source zip answers 415 to it (seen 2026-11-17)
-        accept = "application/octet-stream" if "/releases/assets/" in release.url else "application/vnd.github+json"
-        with _open(release.url, token, opener, 60, accept) as r, \
-                open(part, "wb") as f:
-            total, done = int(r.headers.get("Content-Length") or 0), 0
-            while chunk := r.read(1 << 16):
-                f.write(chunk)
-                done += len(chunk)
-                progress(done, total)
-    except urllib.error.HTTPError as e:
-        raise UpdateError(f"Güncelleme indirilemedi (HTTP {e.code}).") from e
-    except OSError as e:
-        raise UpdateError(f"Güncelleme indirilemedi: {e}") from e
+    # a release asset wants octet-stream; the tag's source zip answers 415 to it (seen 2026-11-17)
+    accept = "application/octet-stream" if "/releases/assets/" in release.url else "application/vnd.github+json"
+    for attempt in range(1, DOWNLOAD_TRIES + 1):
+        try:
+            with _open(release.url, token, opener, 60, accept) as r, open(part, "wb") as f:
+                total, done = int(r.headers.get("Content-Length") or 0), 0
+                while chunk := r.read(1 << 16):
+                    f.write(chunk)
+                    done += len(chunk)
+                    progress(done, total)
+            if (not total or done == total) and zipfile.is_zipfile(part):
+                break
+        except urllib.error.HTTPError as e:
+            raise UpdateError(f"Güncelleme indirilemedi (HTTP {e.code}).") from e
+        except http.client.HTTPException:
+            pass
+        except OSError as e:
+            if attempt == DOWNLOAD_TRIES:
+                raise UpdateError(f"Güncelleme indirilemedi: {e}") from e
+        if attempt == DOWNLOAD_TRIES:
+            raise UpdateError("Güncelleme eksik indi: bağlantı her denemede yarıda kesildi. "
+                              "Başka bir internet bağlantısıyla yeniden deneyin.")
+        sleep(attempt)
     part.replace(final)
     return final
 

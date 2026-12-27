@@ -10,6 +10,7 @@ Windows için çok bağlantılı indirme yöneticisi (**Python 3.12 + PySide6**)
 - Liste dosyası bozulursa son sağlam açılıştaki yedekten (`downloads.bak`) geri yüklenir; bozuk dosya `downloads.bozuk-*.json` olarak saklanır ve o durdukça yarım dosyalar silinmez.
 - Hız sınırı (süren indirmelere anında uygulanır), zamanlayıcı (her gün başlat/duraklat; bitince çık, uyku, kapat), pano izleme, kategoriler, arama, silerken Geri Dönüşüm Kutusu'na taşıma.
 - Video: yt-dlp + ffmpeg (+ YouTube için deno). Ayarlar ▸ Video'dan resmi sürümler SHA-256 doğrulamasıyla kurulur. Video ve ses aynı anda çok bağlantıyla iner. İptal/silmede yt-dlp geçici dosyaları (`.part`, `.ytdl`) silinir. Ayrıntı penceresinde sade Türkçe günlük, *Teknik ayrıntıları göster* ile ham hali.
+- **Şifreli DNS (Ayarlar ▸ Genel, varsayılan kapalı):** ağın DNS'i YouTube gibi siteleri kısıtlıyorsa uygulama ve yt-dlp adresleri Cloudflare'den (1.1.1.1, HTTPS) sorar; ulaşılamazsa sistem DNS'i kullanılır. Sistem ayarları değişmez. Migurdex'in kendi süreci kapsam dışıdır.
 - Windows ile başlatma, indirilen dosyaya "Web'den indirildi" işareti (SmartScreen), ilk açılışta masaüstü kısayolu.
 
 **Tarayıcı eklentisi** (Chrome, Edge, Brave, Opera, Opera GX, Firefox)

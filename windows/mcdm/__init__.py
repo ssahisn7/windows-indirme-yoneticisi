@@ -1,4 +1,4 @@
 """WIN Download Manager (Python + PySide6)."""
 
-VERSION = "1.7.35"   # same number as Extension/manifest.json; +1 in the last digit with every package
+VERSION = "1.7.37"   # same number as Extension/manifest.json; +1 in the last digit with every package
 APP_NAME = "WIN Download Manager"
