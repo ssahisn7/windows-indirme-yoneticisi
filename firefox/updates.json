@@ -3,9 +3,9 @@
     "win-download-manager@local": {
       "updates": [
         {
-          "version": "1.7.39",
-          "update_link": "https://github.com/ssahisn7/windows-indirme-yoneticisi/releases/download/v1.7.39/win-download-manager-firefox.xpi",
-          "update_hash": "sha256:765fe0b5d1c22af547d8875c11368b69dea22d4ae082f98a6572a561b6584c96",
+          "version": "1.7.40",
+          "update_link": "https://github.com/ssahisn7/windows-indirme-yoneticisi/releases/download/v1.7.40/win-download-manager-firefox.xpi",
+          "update_hash": "sha256:8df9f330db06d9be081981cb16620f150eeffd5e56e8d3ae06a445e936b5794d",
           "applications": {
             "gecko": {
               "strict_min_version": "140.0"
