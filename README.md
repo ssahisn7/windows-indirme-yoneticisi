@@ -41,7 +41,7 @@ run.bat                   :: ilk seferde .venv kurar
 | İndirmeler | `İndirilenler\WIN Download Manager` |
 | Eklenti klasörleri | `İndirilenler\WIN Download Manager\Browser Plugins\<Tarayıcı>` |
 
-**Eklentiyi yükleme:** Ayarlar ▸ Tarayıcı ▸ *Dosyaları hazırla* → *Eklentiler sayfasını aç* → *Geliştirici modu* → *Paketlenmemiş öğe yükle* → ilgili klasör. Firefox: `about:debugging` ▸ *Bu Firefox* ▸ *Geçici Eklenti Yükle…* → `manifest.json` (Firefox kapanınca silinir).
+**Eklentiyi yükleme:** Ayarlar ▸ Tarayıcı ▸ *Dosyaları hazırla* → *Eklentiler sayfasını aç* → *Geliştirici modu* → *Paketlenmemiş öğe yükle* → ilgili klasör. Firefox: *Kalıcı eklentiyi kur* düğmesi Mozilla imzalı eklentiyi son Release'ten açar; Firefox yalnız indirirse `about:addons` ▸ dişli ▸ *Dosyadan eklenti kur…*. Yeni sürümleri Firefox kendisi alır.
 
 Güncelleme için GitHub hesabı ya da token gerekmez.
 
@@ -65,6 +65,7 @@ Yeni Release çıkınca ana pencerede yeşil **Güncelleme var** düğmesi gör�
 
 ```
 Extension/        tarayıcı eklentisi
+firefox/          imzala.py · updates.json (Firefox eklentisinin imzası ve güncellemesi; imzalı xpi her Release'e eklenir)
 windows/mcdm/     segmented (motor) · store (kuyruk) · fastvideo · video · grabber (Site Yakalayıcı) · scheduler
                   handoff (taşıma) · diskguard · updater · server (köprü) · nativehost (kayıt defteri) · ui/
 windows/tests/    Python testleri        tests/   eklenti testleri (node)

@@ -6,7 +6,6 @@ import os
 import shutil
 import subprocess
 import time
-import zipfile
 from pathlib import Path
 
 from . import paths
@@ -16,6 +15,11 @@ if is_windows():
     import winreg
 
 FIREFOX_GECKO_ID = "win-download-manager@local"
+FIREFOX_MIN_VERSION = "140.0"
+FIREFOX_UPDATE_URL = "https://raw.githubusercontent.com/ssahisn7/windows-indirme-yoneticisi/main/firefox/updates.json"
+FIREFOX_RELEASES = "https://github.com/ssahisn7/windows-indirme-yoneticisi/releases"
+FIREFOX_XPI_NAME = "win-download-manager-firefox.xpi"
+FIREFOX_XPI_URL = f"{FIREFOX_RELEASES}/latest/download/{FIREFOX_XPI_NAME}"
 
 BROWSERS = {
     "chrome": {"name": "Google Chrome", "exe": "chrome.exe", "page": "chrome://extensions"},
@@ -224,8 +228,8 @@ def prepare_files(kind):
 
 
 def prepare_firefox(dest):
-    """Firefox variant: background.scripts instead of a service worker, plus the gecko id.
-    Also packs an .xpi; unsigned add-ons load only temporarily through about:debugging."""
+    """Firefox variant: background.scripts instead of a service worker, plus the gecko id. This unsigned folder loads
+    only temporarily through about:debugging; the permanent add-on is the signed one (firefox/imzala.py)."""
     _copy_extension(dest)
     m = json.loads((dest / "manifest.json").read_text(encoding="utf-8"))
     m["background"] = {"scripts": ["background.js"]}
@@ -233,16 +237,30 @@ def prepare_firefox(dest):
     m["permissions"] = [p for p in m["permissions"] if p != "sidePanel"]
     m["browser_specific_settings"] = {"gecko": {
         "id": FIREFOX_GECKO_ID,
-        "strict_min_version": "140.0",
+        "strict_min_version": FIREFOX_MIN_VERSION,
+        "update_url": FIREFOX_UPDATE_URL,
         "data_collection_permissions": {"required": ["none"]},
     }}
     (dest / "manifest.json").write_text(json.dumps(m, indent=2, ensure_ascii=False), encoding="utf-8")
-    xpi = dest.parent / "mc-download-manager-firefox.xpi"
-    with zipfile.ZipFile(xpi, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in dest.rglob("*"):
-            if f.is_file():
-                z.write(f, f.relative_to(dest).as_posix())
+    # Versions before 1.7.39 also packed an unsigned .xpi here. Firefox kept it locked, so after an update it stayed
+    # old while the folder looked new, and the old add-on kept running.
+    try:
+        (dest.parent / "mc-download-manager-firefox.xpi").unlink(missing_ok=True)
+    except OSError:
+        pass
     return dest
+
+
+def open_signed_firefox_addon():
+    exe = browser_exe("firefox")
+    if not exe:
+        return False
+    try:
+        subprocess.Popen([exe, FIREFOX_XPI_URL], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return True
+    except OSError:
+        return False
 
 
 def files_prepared(kind):
