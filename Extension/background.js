@@ -810,7 +810,8 @@ async function visibleMedia(tabId, list) {
   if (!present.length) return items;
   const hidden = new Set(present.flatMap((m) => masters[m.key].children));
   return items.filter((m) => !hidden.has(m.key))
-    .map((m) => (masters[m.key]?.height ? { ...m, height: masters[m.key].height, width: 0 } : m));
+    .map((m) => (masters[m.key] ? { ...m, master: true, ...(masters[m.key].height ? { height: masters[m.key].height, width: 0 } : {}) } : m))
+    .sort((a, b) => Number(Boolean(b.master)) - Number(Boolean(a.master)));
 }
 
 // The DOM scan names the frame that really plays the media. Network hits may come from an older frame,

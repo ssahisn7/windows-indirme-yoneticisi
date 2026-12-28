@@ -48,6 +48,7 @@ const names = (list) => Array.from(list, (m) => m.url.slice(BASE.length)).sort()
     }
     const shown = await env.shown();
     assert.deepEqual(names(shown), ['master.m3u8', 'other/index.m3u8']);
+    assert.deepEqual(Array.from(shown, (m) => Boolean(m.master)), [true, false]);   // marked, and first
     assert.equal(shown.find((m) => m.url.endsWith('master.m3u8')).height, 1080);
     assert.equal((await env.ctx.readMedia(7)).length, 5);   // the season queue still sees every list
     assert.equal(env.fetched.some((u) => u.startsWith(BASE)), !pageAnswers);
@@ -59,5 +60,11 @@ const names = (list) => Array.from(list, (m) => m.url.slice(BASE.length)).sort()
   const { ctx } = extension(true);
   assert.equal(ctx.parseMaster(PLAIN, BASE + 'a.m3u8'), null);
   assert.equal(ctx.parseMaster('<html>', BASE + 'a.m3u8'), null);
+  const popup = fs.readFileSync(path.join(__dirname, '..', 'Extension', 'popup.js'), 'utf8');
+  const from = popup.indexOf('function sourceTail('), to = popup.indexOf('function buildMediaCard(', from);
+  assert(from >= 0 && to > from);
+  const tail = vm.runInNewContext(`${popup.slice(from, to)}; sourceTail`, { URL });
+  assert.equal(tail(`${BASE}x1080p/index.m3u8?token=1`), 'x1080p/index.m3u8');
+  assert.equal(tail('not an address'), '');
   console.log('HLS main playlist: silent quality lists and sound lists are folded into the main playlist.');
 })().catch((error) => { console.error(error); process.exit(1); });
